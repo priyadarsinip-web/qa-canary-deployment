@@ -1,0 +1,29 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: prod-canary-demo
+
+commonLabels:
+  app: canary-demo
+  env: prod
+
+resources:
+  - ../../base
+  - ./canary-service.yml
+
+patchesStrategicMerge:
+  - ./deployment.yml
+  - ./service.yml
+
+patchesJson6902:
+  - path: ./rollout.yml
+    target:
+      group: apps
+      kind: Deployment
+      name: canary-demo
+      version: v1
+
+images:
+  - name: canary-demo
+    newName: docker.io/purusothamanns/canary-demo/release
+    newTag: c3d4e5f6

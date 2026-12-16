@@ -1,0 +1,23 @@
+---
+- op: replace
+  path: /kind
+  value: Rollout
+- op: replace
+  path: /apiVersion
+  value: argoproj.io/v1alpha1
+
+- op: add
+  path: /spec/strategy
+  value:
+    canary:
+      maxSurge: "25%"
+      maxUnavailable: "0"
+      steps:
+        - setWeight: 10
+        - pause: {}
+        - setWeight: 25
+        - pause: {}
+        - setWeight: 50
+        - pause: {}
+        - setWeight: 75
+        - pause: {}

@@ -1,122 +1,163 @@
-# QA Canary Deployment
+# 🐤 Kubernetes Canary Deployment with Argo Rollouts + Kustomize
 
-A reference repository for testing **ArgoCD Canary Deployments** using **Argo Rollouts** and **Kustomize**.
+A complete canary deployment example on Kubernetes using [Argo Rollouts](https://argoproj.github.io/argo-rollouts/) and [Kustomize](https://kustomize.io/) for environment management.
 
-This repo is used for validating OPL-36187 — ArgoCD Canary Deployment Pod Status & Automatic Rollback with Inline Rollout Approval.
-
----
-
-## Repository Structure
+## Project Structure
 
 ```
-qa-canary-deployment/
-├── base/                        # Base Kubernetes + Argo Rollouts manifests
-│   ├── kustomization.yaml
-│   ├── namespace.yaml
-│   ├── rollout.yaml             # Argo Rollout with 4-step canary (10/25/50/75%)
-│   ├── service-stable.yaml      # Stable service (live traffic)
-│   └── service-canary.yaml      # Canary service (new version traffic)
-├── overlays/
-│   ├── dev/                     # Dev environment overlay
-│   ├── staging/                 # Staging environment overlay
-│   └── prod/                    # Production environment overlay
-└── .github/
-    └── workflows/
-        └── deploy.yml           # CI workflow to validate manifests
+canary-example/
+├── app/
+│   ├── Dockerfile                          # Demo app container image
+│   └── server.js                           # Node.js HTTP server
+├── k8s/
+│   ├── base/                               # Shared base resources
+│   │   ├── kustomization.yaml
+│   │   ├── namespace.yaml
+│   │   ├── rollout.yaml                    # Argo Rollout (canary strategy)
+│   │   ├── service-stable.yaml
+│   │   ├── service-canary.yaml
+│   │   └── ingress.yaml
+│   └── overlays/                           # Per-environment overrides
+│       ├── dev/
+│       │   └── kustomization.yaml          # 2 replicas, dev image tag
+│       ├── staging/
+│       │   └── kustomization.yaml          # 3 replicas, rc image tag
+│       └── production/
+│           └── kustomization.yaml          # 5 replicas, higher resources
+├── scripts/
+│   ├── deploy.sh                           # Automated deploy (takes env arg)
+│   └── trigger-canary.sh                   # Trigger a canary release
+└── README.md
 ```
 
----
+## How Kustomize Is Used
 
-## Canary Strategy
+```
+              ┌─────────────┐
+              │    base/     │   Shared Rollout, Services, Ingress
+              │              │   (no namespace hardcoded)
+              └──────┬───────┘
+                     │
+        ┌────────────┼────────────┐
+        ▼            ▼            ▼
+  ┌───────────┐ ┌──────────┐ ┌────────────┐
+  │  dev/     │ │ staging/ │ │ production/│
+  │           │ │          │ │            │
+  │ 2 replica │ │ 3 replica│ │ 5 replicas │
+  │ dev tag   │ │ rc tag   │ │ prod tag   │
+  │ low res.  │ │ mid res. │ │ high res.  │
+  └───────────┘ └──────────┘ └────────────┘
+```
 
-The rollout uses a **4-step manual canary** strategy via Argo Rollouts:
-
-| Step | Traffic Weight | Pause Type |
-|------|---------------|------------|
-| 1    | 10%           | Manual (inline approval in Opsera) |
-| 2    | 25%           | Manual (inline approval in Opsera) |
-| 3    | 50%           | Manual (inline approval in Opsera) |
-| 4    | 75%           | Manual (inline approval in Opsera) |
-
-After all 4 steps are approved, the rollout promotes to **100%** automatically.
-
-At any step you can:
-- **Promote** – advance to the next step
-- **Promote Full** – skip all remaining steps and go to 100%
-- **Abort** – trigger automatic rollback to the previous stable version
-
----
+| Setting | Dev | Staging | Production |
+|---------|-----|---------|------------|
+| Namespace | `canary-demo-dev` | `canary-demo-staging` | `canary-demo` |
+| Replicas | 2 | 3 | 5 |
+| Image tag | `1.0.0-dev` | `1.0.0-rc` | `1.0.0` |
+| CPU request | 50m | 50m | 100m |
+| Memory request | 64Mi | 64Mi | 128Mi |
+| Ingress host | `canary-demo.dev.local` | `canary-demo.staging.local` | `canary-demo.prod.local` |
 
 ## Prerequisites
 
-- Kubernetes cluster with [Argo Rollouts](https://argoproj.github.io/argo-rollouts/) installed
-- [kubectl](https://kubernetes.io/docs/tasks/tools/) + [kubectl argo rollouts plugin](https://argoproj.github.io/argo-rollouts/installation/#kubectl-plugin-installation)
-- [ArgoCD](https://argo-cd.readthedocs.io/) connected to this repo
-- [kustomize](https://kustomize.io/) (bundled with kubectl ≥ 1.14)
+- Kubernetes cluster (minikube, kind, EKS, GKE, etc.)
+- `kubectl` (includes kustomize via `kubectl apply -k`)
+- `docker`
+- Argo Rollouts kubectl plugin:
+  ```bash
+  # macOS
+  brew install argoproj/tap/kubectl-argo-rollouts
 
----
+  # Linux
+  curl -LO https://github.com/argoproj/argo-rollouts/releases/latest/download/kubectl-argo-rollouts-linux-amd64
+  chmod +x kubectl-argo-rollouts-linux-amd64
+  sudo mv kubectl-argo-rollouts-linux-amd64 /usr/local/bin/kubectl-argo-rollouts
+  ```
 
-## How to Use
+## Quick Start
 
-### 1. Apply a specific overlay
+### Deploy to an Environment
+
+```bash
+# Deploy to dev (default)
+./scripts/deploy.sh dev
+
+# Deploy to staging
+./scripts/deploy.sh staging
+
+# Deploy to production
+./scripts/deploy.sh production
+```
+
+### Manual Step-by-Step
+
+```bash
+# 1. Install Argo Rollouts
+kubectl create namespace argo-rollouts
+kubectl apply -n argo-rollouts -f https://github.com/argoproj/argo-rollouts/releases/latest/download/install.yaml
+
+# 2. Build the demo app
+docker build -t canary-demo:1.0.0 app/
+
+# 3. Preview what kustomize will generate
+kubectl kustomize k8s/overlays/dev
+
+# 4. Apply an overlay
+kubectl apply -k k8s/overlays/dev
+
+# 5. Watch the rollout
+kubectl argo rollouts get rollout dev-canary-demo -n canary-demo-dev --watch
+```
+
+## Triggering a Canary Release
 
 ```bash
 # Dev
-kubectl apply -k overlays/dev
+kubectl argo rollouts set image dev-canary-demo canary-demo=canary-demo:2.0.0 -n canary-demo-dev
 
 # Staging
-kubectl apply -k overlays/staging
+kubectl argo rollouts set image staging-canary-demo canary-demo=canary-demo:2.0.0 -n canary-demo-staging
 
-# Prod
-kubectl apply -k overlays/prod
+# Production
+kubectl argo rollouts set image prod-canary-demo canary-demo=canary-demo:2.0.0 -n canary-demo
 ```
 
-### 2. Watch the rollout live
+## Managing the Canary
 
 ```bash
-kubectl argo rollouts get rollout qa-canary-app -n qa-canary --watch
+# Watch status (replace NAME and NAMESPACE per environment)
+kubectl argo rollouts get rollout <NAME> -n <NAMESPACE> --watch
+
+# Promote canary to stable (at the manual pause step)
+kubectl argo rollouts promote <NAME> -n <NAMESPACE>
+
+# Abort and rollback
+kubectl argo rollouts abort <NAME> -n <NAMESPACE>
+
+# Open the web dashboard
+kubectl argo rollouts dashboard
 ```
 
-### 3. Promote manually (step by step)
+## Canary Steps
+
+| Step | Weight | Action |
+|------|--------|--------|
+| 1 | 20% | Route 20% traffic to canary, bake 1 minute |
+| 2 | 50% | Increase to 50%, bake 1 minute |
+| 3 | 80% | Increase to 80%, **wait for manual promotion** |
+| 4 | 100% | Full promotion, 10-second bake |
+
+## Useful Kustomize Commands
 
 ```bash
-kubectl argo rollouts promote qa-canary-app -n qa-canary
+# Preview rendered manifests (without applying)
+kubectl kustomize k8s/overlays/dev
+kubectl kustomize k8s/overlays/staging
+kubectl kustomize k8s/overlays/production
+
+# Diff against what's running in the cluster
+kubectl diff -k k8s/overlays/dev
+
+# Delete all resources for an environment
+kubectl delete -k k8s/overlays/dev
 ```
-
-### 4. Promote Full (skip remaining steps)
-
-```bash
-kubectl argo rollouts promote qa-canary-app -n qa-canary --full
-```
-
-### 5. Abort and rollback
-
-```bash
-kubectl argo rollouts abort qa-canary-app -n qa-canary
-```
-
-### 6. Verify pod image tags
-
-```bash
-kubectl get pods -n qa-canary -o wide
-kubectl get pods -n qa-canary -o jsonpath='{range .items[*]}{.metadata.name}{"\t"}{.spec.containers[0].image}{"\n"}{end}'
-```
-
----
-
-## Opsera Integration
-
-This repo is designed to be connected to Opsera via ArgoCD. The pipeline uses:
-- **Auth**: Token-based or Username/Password (configurable in Opsera Tool Registry)
-- **Sync**: Kustomize overlay per environment
-- **Approval**: Inline rollout approval UI in Opsera pipeline view
-
----
-
-## Environments
-
-| Environment | Namespace     | Replicas | Image            |
-|-------------|--------------|----------|-----------------|
-| dev         | qa-canary-dev | 2        | nginx:1.25-dev   |
-| staging     | qa-canary-stg | 4        | nginx:1.25-stg   |
-| prod        | qa-canary     | 6        | nginx:1.25-stable|
