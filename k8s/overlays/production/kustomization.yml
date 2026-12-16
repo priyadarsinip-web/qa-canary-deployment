@@ -8,6 +8,7 @@ commonLabels:
   env: prod
 
 resources:
+  - ./namespace.yml
   - ../../base
   - ./canary-service.yml
 

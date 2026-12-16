@@ -1,0 +1,8 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: staging-canary-demo
+  labels:
+    app: canary-demo
+    env: staging
+    managed-by: opsera

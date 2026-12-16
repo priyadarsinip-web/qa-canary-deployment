@@ -1,0 +1,8 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: uat-canary-demo
+  labels:
+    app: canary-demo
+    env: dev
+    managed-by: opsera
