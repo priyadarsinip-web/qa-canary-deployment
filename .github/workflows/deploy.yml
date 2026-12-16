@@ -1,0 +1,38 @@
+name: Validate Kustomize Manifests
+
+on:
+  push:
+    branches: [main, kustomize]
+  pull_request:
+    branches: [main, kustomize]
+
+jobs:
+  validate:
+    name: Validate Kustomize Overlays
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up kubectl (includes kustomize)
+        uses: azure/setup-kubectl@v3
+        with:
+          version: 'v1.28.0'
+
+      - name: Validate base
+        run: kubectl kustomize base
+
+      - name: Validate dev overlay
+        run: kubectl kustomize overlays/dev
+
+      - name: Validate staging overlay
+        run: kubectl kustomize overlays/staging
+
+      - name: Validate prod overlay
+        run: kubectl kustomize overlays/prod
+
+      - name: Print rendered prod manifest (for review)
+        run: |
+          echo "=== Rendered prod manifests ==="
+          kubectl kustomize overlays/prod

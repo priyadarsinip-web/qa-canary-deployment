@@ -1,0 +1,82 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Rollout
+metadata:
+  name: qa-canary-app
+  namespace: qa-canary
+  labels:
+    app: qa-canary-app
+    app.kubernetes.io/managed-by: opsera
+spec:
+  replicas: 4
+  revisionHistoryLimit: 3
+  selector:
+    matchLabels:
+      app: qa-canary-app
+  template:
+    metadata:
+      labels:
+        app: qa-canary-app
+    spec:
+      containers:
+        - name: app
+          image: nginx:1.25-stable   # patched per overlay
+          ports:
+            - name: http
+              containerPort: 80
+              protocol: TCP
+          resources:
+            requests:
+              cpu: "50m"
+              memory: "64Mi"
+            limits:
+              cpu: "200m"
+              memory: "128Mi"
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 80
+            initialDelaySeconds: 5
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /
+              port: 80
+            initialDelaySeconds: 10
+            periodSeconds: 10
+
+  strategy:
+    canary:
+      # Canary service receives new-version traffic during rollout
+      canaryService: qa-canary-app-canary
+      # Stable service receives existing-version traffic
+      stableService: qa-canary-app-stable
+
+      # ── 4-step manual canary with inline Opsera approval at each pause ──
+      steps:
+        # Step 1 — 10% of traffic to new version
+        - setWeight: 10
+        - pause: {}           # manual pause → Opsera inline approval required
+
+        # Step 2 — 25% of traffic to new version
+        - setWeight: 25
+        - pause: {}           # manual pause → Opsera inline approval required
+
+        # Step 3 — 50% of traffic to new version
+        - setWeight: 50
+        - pause: {}           # manual pause → Opsera inline approval required
+
+        # Step 4 — 75% of traffic to new version
+        - setWeight: 75
+        - pause: {}           # manual pause → Opsera inline approval required
+
+        # After all 4 approvals → auto-promotes to 100%
+
+      # Traffic routing using Nginx ingress weight annotations
+      trafficRouting:
+        nginx:
+          stableIngress: qa-canary-app-stable-ingress
+
+      # Automatic rollback if new pods fail health checks
+      analysis:
+        successfulRunHistoryLimit: 3
+        unsuccessfulRunHistoryLimit: 3
