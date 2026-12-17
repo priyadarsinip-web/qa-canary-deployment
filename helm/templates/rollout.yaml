@@ -39,6 +39,8 @@ spec:
             failureThreshold: {{ .Values.livenessProbe.failureThreshold }}
   strategy:
     canary:
+      canaryService: {{ .Values.canaryService.name }}
+      stableService: {{ .Values.stableService.name }}
       maxSurge: "25%"
       maxUnavailable: "0"
       steps:

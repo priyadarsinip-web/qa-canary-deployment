@@ -5,12 +5,18 @@ image:
   tag: "latest"
   pullPolicy: Always
 
-namespace: argo-rollout
+namespace: argo-helm
 
 service:
   type: ClusterIP
   port: 80
   targetPort: 8080
+
+stableService:
+  name: canary-demo-svc
+
+canaryService:
+  name: canary-canary-demo-svc
 
 canary:
   steps:
