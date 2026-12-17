@@ -1,0 +1,48 @@
+replicaCount: 3
+
+image:
+  repository: 299276269236.dkr.ecr.eu-north-1.amazonaws.com/ecr-new-repo
+  tag: "latest"
+  pullPolicy: Always
+
+namespace: argo-rollout
+
+service:
+  type: ClusterIP
+  port: 80
+  targetPort: 8080
+
+canary:
+  steps:
+    - setWeight: 10
+    - pause: {}
+    - setWeight: 25
+    - pause: {}
+    - setWeight: 50
+    - pause: {}
+    - setWeight: 75
+    - pause: {}
+
+resources:
+  limits:
+    cpu: 200m
+    memory: 128Mi
+  requests:
+    cpu: 50m
+    memory: 64Mi
+
+readinessProbe:
+  path: /health
+  port: 8080
+  initialDelaySeconds: 15
+  periodSeconds: 10
+  timeoutSeconds: 5
+  failureThreshold: 6
+
+livenessProbe:
+  path: /health
+  port: 8080
+  initialDelaySeconds: 30
+  periodSeconds: 15
+  timeoutSeconds: 5
+  failureThreshold: 3
