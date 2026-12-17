@@ -1,7 +1,7 @@
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 
-namespace: argo-rollout
+namespace: helm-canary-demo
 
 labels:
   - pairs:
@@ -12,6 +12,7 @@ labels:
     includeSelectors: false
 
 resources:
+  - ./namespace.yml
   - ../../base
   - ./canary-service.yml
 
