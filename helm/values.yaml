@@ -1,7 +1,7 @@
 replicaCount: 3
 
 image:
-  repository: 299276269236.dkr.ecr.eu-north-1.amazonaws.com/ecr-new-repo
+  repository: 440953937617.dkr.ecr.us-east-2.amazonaws.com/spring-boot-repo
   tag: "latest"
   pullPolicy: Always
 
