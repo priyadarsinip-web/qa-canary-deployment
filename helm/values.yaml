@@ -2,7 +2,7 @@ replicaCount: 3
 
 image:
   repository: 440953937617.dkr.ecr.us-east-2.amazonaws.com/spring-boot-repo
-  tag: "latest"
+  tag: "20261217091556"
   pullPolicy: Always
 
 namespace: argo-helm
