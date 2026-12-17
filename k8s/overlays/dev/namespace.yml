@@ -1,7 +1,7 @@
 apiVersion: v1
 kind: Namespace
 metadata:
-  name: helm-canary-demo
+  name: argo-helm
   labels:
     app: canary-demo
     env: dev
