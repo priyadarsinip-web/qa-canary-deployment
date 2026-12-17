@@ -26,4 +26,4 @@ patchesJson6902:
 images:
 - name: canary-demo-1
   newName: 299276269236.dkr.ecr.us-east-2.amazonaws.com/ecr-new-repo
-  newTag: "20261217060254"
+  newTag: "20261217061847"
