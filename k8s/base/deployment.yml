@@ -4,6 +4,9 @@ kind: Deployment
 metadata:
   name: canary-demo
 spec:
+  selector:
+    matchLabels:
+      app: canary-demo
   template:
     metadata:
       labels:

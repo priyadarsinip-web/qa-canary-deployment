@@ -10,6 +10,8 @@
   path: /spec/strategy
   value:
     canary:
+      canaryService: canary-canary-demo-svc
+      stableService: canary-demo-svc
       maxSurge: "25%"
       maxUnavailable: "0"
       steps:

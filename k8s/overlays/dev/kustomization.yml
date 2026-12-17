@@ -3,27 +3,29 @@ kind: Kustomization
 
 namespace: argo-rollout
 
-commonLabels:
-  app: canary-demo
-  env: dev
+labels:
+  - pairs:
+      app: canary-demo
+    includeSelectors: true
+  - pairs:
+      env: dev
+    includeSelectors: false
 
 resources:
-- ../../base
-- ./canary-service.yml
+  - ../../base
+  - ./canary-service.yml
 
-patchesStrategicMerge:
-- ./deployment.yml
-- ./service.yml
-
-patchesJson6902:
-- path: ./rollout.yml
-  target:
-    group: apps
-    kind: Deployment
-    name: canary-demo
-    version: v1
+patches:
+  - path: ./deployment.yml
+  - path: ./service.yml
+  - path: ./rollout.yml
+    target:
+      group: apps
+      kind: Deployment
+      name: canary-demo
+      version: v1
 
 images:
-- name: canary-demo
-  newName: 440953937617.dkr.ecr.us-east-2.amazonaws.com/spring-boot-repo
-  newTag: "20261217091556"
+  - name: canary-demo
+    newName: 440953937617.dkr.ecr.us-east-2.amazonaws.com/spring-boot-repo
+    newTag: "20261217091556"
