@@ -26,4 +26,4 @@ patchesJson6902:
 images:
 - name: canary-demo
   newName: 440953937617.dkr.ecr.us-east-2.amazonaws.com/spring-boot-repo
-  newTag: "20261217073407"
+  newTag: "20261217083410"
