@@ -1,22 +1,24 @@
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 
-namespace: staging-canary-demo
+namespace: kustomize-prod
 
-commonLabels:
-  app: canary-demo
-  env: staging
+labels:
+  - pairs:
+      app: canary-demo
+    includeSelectors: true
+  - pairs:
+      env: staging
+    includeSelectors: false
 
 resources:
   - ./namespace.yml
   - ../../base
   - ./canary-service.yml
 
-patchesStrategicMerge:
-  - ./deployment.yml
-  - ./service.yml
-
-patchesJson6902:
+patches:
+  - path: ./deployment.yml
+  - path: ./service.yml
   - path: ./rollout.yml
     target:
       group: apps
@@ -26,5 +28,5 @@ patchesJson6902:
 
 images:
   - name: canary-demo
-    newName: docker.io/purusothamanns/canary-demo/release
-    newTag: b2c3d4e5
+    newName: 440953937617.dkr.ecr.us-east-2.amazonaws.com/spring-boot-repo
+    newTag: "20261217091556"
