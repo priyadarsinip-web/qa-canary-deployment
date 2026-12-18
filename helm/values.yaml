@@ -5,7 +5,7 @@ image:
   tag: "20261217091556"
   pullPolicy: Always
 
-namespace: argo-helm
+namespace: helm-prod
 
 service:
   type: ClusterIP
