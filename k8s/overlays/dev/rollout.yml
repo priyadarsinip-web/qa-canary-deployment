@@ -17,9 +17,3 @@
       steps:
         - setWeight: 10
         - pause: {}
-        - setWeight: 25
-        - pause: {}
-        - setWeight: 50
-        - pause: {}
-        - setWeight: 75
-        - pause: {}
