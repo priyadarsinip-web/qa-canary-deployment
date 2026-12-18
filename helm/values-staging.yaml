@@ -1,0 +1,58 @@
+replicaCount: 2
+
+image:
+  repository: 440953937617.dkr.ecr.us-east-2.amazonaws.com/spring-boot-repo
+  tag: "20261217091556"
+  pullPolicy: Always
+
+namespace: helm-staging
+
+service:
+  type: ClusterIP
+  port: 80
+  targetPort: 8080
+
+stableService:
+  name: canary-demo-svc
+
+canaryService:
+  name: canary-canary-demo-svc
+
+canary:
+  steps:
+    - setWeight: 10
+    - pause:
+        duration: 60s
+    - setWeight: 25
+    - pause:
+        duration: 60s
+    - setWeight: 50
+    - pause:
+        duration: 60s
+    - setWeight: 75
+    - pause:
+        duration: 60s
+
+resources:
+  limits:
+    cpu: 500m
+    memory: 256Mi
+  requests:
+    cpu: 100m
+    memory: 128Mi
+
+readinessProbe:
+  path: /health
+  port: 8080
+  initialDelaySeconds: 15
+  periodSeconds: 10
+  timeoutSeconds: 5
+  failureThreshold: 6
+
+livenessProbe:
+  path: /health
+  port: 8080
+  initialDelaySeconds: 30
+  periodSeconds: 15
+  timeoutSeconds: 5
+  failureThreshold: 3
