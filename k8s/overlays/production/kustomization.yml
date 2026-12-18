@@ -4,29 +4,28 @@ kind: Kustomization
 namespace: kustomize-prod
 
 labels:
-  - pairs:
-      app: canary-demo
-    includeSelectors: true
-  - pairs:
-      env: prod
-    includeSelectors: false
+- includeSelectors: true
+  pairs:
+    app: canary-demo
+- pairs:
+    env: prod
 
 resources:
-  - ./namespace.yml
-  - ../../base
-  - ./canary-service.yml
+- ./namespace.yml
+- ../../base
+- ./canary-service.yml
 
 patches:
-  - path: ./deployment.yml
-  - path: ./service.yml
-  - path: ./rollout.yml
-    target:
-      group: apps
-      kind: Deployment
-      name: canary-demo
-      version: v1
+- path: ./deployment.yml
+- path: ./service.yml
+- path: ./rollout.yml
+  target:
+    group: apps
+    kind: Deployment
+    name: canary-demo
+    version: v1
 
 images:
-  - name: canary-demo
-    newName: 440953937617.dkr.ecr.us-east-2.amazonaws.com/spring-boot-repo
-    newTag: "20261217091556"
+- name: canary-demo
+  newName: 792373136340.dkr.ecr.us-west-2.amazonaws.com/opsera/demo
+  newTag: "20261218163552"
