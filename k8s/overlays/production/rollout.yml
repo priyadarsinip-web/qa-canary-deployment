@@ -10,28 +10,16 @@
   path: /spec/strategy
   value:
     canary:
-      canaryMetadata:
-        labels:
-          role: canary
-      stableMetadata:
-        labels:
-          role: stable
       canaryService: canary-canary-demo-svc
       stableService: canary-demo-svc
       maxSurge: "25%"
       maxUnavailable: "0"
       steps:
-        - setCanaryScale:
-            replicas: 1
         - setWeight: 10
-        - pause:
-            duration: 900s
-        - setWeight: 20
-        - pause:
-            duration: 60s
-        - setWeight: 40
-        - pause:
-            duration: 30s
-        - setWeight: 80
-        - pause:
-            duration: 10s
+        - pause: {}
+        - setWeight: 25
+        - pause: {}
+        - setWeight: 50
+        - pause: {}
+        - setWeight: 75
+        - pause: {}
