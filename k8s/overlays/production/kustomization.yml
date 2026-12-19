@@ -28,4 +28,4 @@ patches:
 images:
 - name: canary-demo
   newName: 792373136340.dkr.ecr.us-west-2.amazonaws.com/opsera/demo
-  newTag: "20261219064215"
+  newTag: "20261219072052"
