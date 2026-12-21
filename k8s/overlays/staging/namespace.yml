@@ -1,7 +1,7 @@
 apiVersion: v1
 kind: Namespace
 metadata:
-  name: qa-rollout-prod
+  name: staging-canary-demo
   labels:
     app: canary-demo
     env: staging
