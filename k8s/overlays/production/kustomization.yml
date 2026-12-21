@@ -27,5 +27,5 @@ patches:
 
 images:
 - name: canary-demo
-  newName: 792373136340.dkr.ecr.us-west-2.amazonaws.com/opsera/demo
-  newTag: "20261221045950"
+  newName: 344794884713.dkr.ecr.us-east-2.amazonaws.com/pipelines/nlp
+  newTag: "20261221080557"
