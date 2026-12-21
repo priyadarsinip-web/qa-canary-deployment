@@ -21,8 +21,6 @@
       maxSurge: "25%"
       maxUnavailable: "0"
       steps:
-        - setCanaryScale:
-            replicas: 1
         - setWeight: 10
         - pause:
             duration: 900s
