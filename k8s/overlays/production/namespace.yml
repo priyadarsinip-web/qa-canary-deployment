@@ -1,8 +1,8 @@
 apiVersion: v1
 kind: Namespace
 metadata:
-  name: kustomize-prod
+  name: qa-kustomize-prod
   labels:
-    app: canary-demo
+    app: qa-canary-demo
     env: prod
     managed-by: opsera
