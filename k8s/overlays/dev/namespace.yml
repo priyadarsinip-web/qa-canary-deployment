@@ -1,7 +1,7 @@
 apiVersion: v1
 kind: Namespace
 metadata:
-  name: uat-canary-demo
+  name: qa-rollout-prod
   labels:
     app: canary-demo
     env: dev
