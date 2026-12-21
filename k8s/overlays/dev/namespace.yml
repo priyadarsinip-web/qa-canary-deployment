@@ -1,7 +1,7 @@
 apiVersion: v1
 kind: Namespace
 metadata:
-  name: qa-kustomize-prod
+  name: kustomize-prod
   labels:
     app: canary-demo
     env: dev
