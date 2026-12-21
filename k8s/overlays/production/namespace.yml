@@ -3,6 +3,6 @@ kind: Namespace
 metadata:
   name: qa-kustomize-prod
   labels:
-    app: qa-canary-demo
+    app: canary-demo
     env: prod
     managed-by: opsera
