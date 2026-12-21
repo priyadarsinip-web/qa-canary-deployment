@@ -28,4 +28,4 @@ patches:
 images:
 - name: canary-demo
   newName: 344794884713.dkr.ecr.us-east-2.amazonaws.com/pipelines/nlp
-  newTag: "20261221082938"
+  newTag: "20261221095225"
